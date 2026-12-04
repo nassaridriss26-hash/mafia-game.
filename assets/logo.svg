@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Mafia game logo">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#2d2540"/><stop offset="1" stop-color="#0f0d16"/></radialGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3548"/><stop offset="1" stop-color="#17141f"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="392" cy="120" r="46" fill="#f3ead2"/>
+  <circle cx="412" cy="108" r="42" fill="#2a2338"/>
+  <circle cx="90" cy="96" r="3" fill="#f3ead2"/><circle cx="150" cy="58" r="2.5" fill="#f3ead2"/><circle cx="60" cy="170" r="2" fill="#f3ead2"/><circle cx="250" cy="78" r="2" fill="#f3ead2"/>
+  <path d="M146 270 C146 170 190 120 256 120 C322 120 366 170 366 270 Z" fill="url(#hat)"/>
+  <path d="M256 120 C236 124 214 134 200 150 C230 142 282 142 312 150 C298 134 276 124 256 120 Z" fill="#0f0d16" opacity=".6"/>
+  <rect x="146" y="226" width="220" height="30" fill="#c0302a"/>
+  <ellipse cx="256" cy="272" rx="190" ry="34" fill="#17141f"/>
+  <ellipse cx="256" cy="264" rx="190" ry="30" fill="url(#hat)"/>
+  <path d="M146 256 H366" stroke="#8f211c" stroke-width="3"/>
+  <path d="M176 330 C176 310 336 310 336 330 L336 345 C336 360 176 360 176 345 Z" fill="#0f0d16"/>
+  <g fill="#ffd9a0"><ellipse cx="220" cy="336" rx="22" ry="9"/><ellipse cx="292" cy="336" rx="22" ry="9"/></g>
+  <g fill="#0f0d16"><circle cx="220" cy="336" r="5"/><circle cx="292" cy="336" r="5"/></g>
+  <text x="256" y="442" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="64" letter-spacing="10" fill="#f0ecf5">MAFIA</text>
+  <rect x="196" y="456" width="120" height="5" rx="2.5" fill="#c0302a"/>
+</svg>

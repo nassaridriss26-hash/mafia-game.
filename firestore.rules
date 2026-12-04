@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Open access for the game's data only. Fine for a casual game with friends.
+    match /mafia/{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
