@@ -23,73 +23,154 @@ button:disabled{opacity:.5}
 .dead{text-decoration:line-through;opacity:.55}
 .code{font-size:32px;letter-spacing:6px;font-weight:700}
 .role{font-size:20px;font-weight:700;color:var(--ac)}
-.log{margin:0;padding-left:18px}
+.log{margin:0;padding-inline-start:18px}
 </style></head><body><main id="app"><p class="mut">Loading…</p></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RL={mafia:'🔪 Mafia',doctor:'🩺 Doctor',detective:'🕵️ Detective',villager:'🏘️ Villager'};
-const HELP={mafia:'Pick a victim to eliminate tonight. Mafia members must agree.',doctor:'Pick someone to protect tonight (you may pick yourself).',detective:'Pick someone to investigate. You will learn if they are Mafia.',villager:'You sleep tonight. In the day, find the Mafia and vote them out.'};
-let db,uid,code='',g=null,acts={},err='',busy=false,ready=false,pick=null;
-const R=()=>document.getElementById('app');
-const nm=i=>esc((acts[i]&&acts[i].name)||'Player');
+const L=(navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en';
+document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
+const S={en:{title:'Mafia',tag:'Online party game for 4+ players. The app narrates the whole game.',ph_name:'Your name',ph_code:'Game code (e.g. WOLF)',create:'Create game',join:'Join game',errName:'Enter your name and a code.',errTaken:'That code is taken.',errNone:'No game with that code.',errConn:'Could not connect: ',errMic:'Could not access the microphone.',setup:'Firebase is not set up yet. Open firebase-config.js, paste your Firebase settings, and reload.',gameCode:'Game code',players:'Players',you:'(you)',start:'Start game',need4:'Needs at least 4 players. Share the code with friends.',waitHost:'Waiting for the host to start…',yourRole:'Your role',team:'Team: ',out:'💀 You are out. Watch the rest of the game.',victim:'Choose a victim',protect:'Choose who to protect',investigate:'Choose who to investigate',sleep:'🌙 Night falls. Close your eyes…',discuss:'☀️ Discuss, then vote someone out',skip:'Skip',locked:'Choice locked in. Waiting for others (you can change it).',invres:'🕵️ Round {0}: {1} is {2}.',ismafia:'Mafia',notmafia:'not Mafia',story:'Story',hostskip:'Host: skip waiting',again:'Play again',leave:'Leave game',voiceJoin:'Join voice chat',mute:'Mute mic',unmute:'Unmute mic',inVoice:'{0} in voice',voiceNote:'Everyone is muted while the narrator speaks.',win:'{2} wins!',night:'Night {0}: the town falls asleep…',died:'Day {0}: {1} was found dead. They were a {2}.',safe:'Day {0}: everyone wakes up. Nobody died last night!',voted:'The town voted out {1}, a {2}.',tie:'The vote was tied or skipped. No one was eliminated.',jester:'{1} was the Jester and tricked the town!',left:'{1} left the game.',r_mafia:'🔪 Mafia',r_doctor:'🩺 Doctor',r_detective:'🕵️ Detective',r_villager:'🏘️ Villager',r_jester:'🃏 Jester',r_town:'🏘️ Town',h_mafia:'Pick a victim to eliminate tonight. Mafia members must agree.',h_doctor:'Pick someone to protect tonight (you may pick yourself).',h_detective:'Pick someone to investigate. You will learn if they are Mafia.',h_villager:'You sleep tonight. In the day, find the Mafia and vote them out.',h_jester:'You win if the town votes you out. Act suspicious!'},
+ar:{title:'مافيا',tag:'لعبة جماعية عبر الإنترنت لـ 4 لاعبين أو أكثر. التطبيق يروي اللعبة كاملة.',ph_name:'اسمك',ph_code:'رمز اللعبة (مثال: WOLF)',create:'إنشاء لعبة',join:'انضمام',errName:'أدخل اسمك ورمز اللعبة.',errTaken:'هذا الرمز مستخدم.',errNone:'لا توجد لعبة بهذا الرمز.',errConn:'تعذّر الاتصال: ',errMic:'تعذّر الوصول إلى الميكروفون.',setup:'لم يتم إعداد Firebase بعد. افتح firebase-config.js والصق إعداداتك ثم أعد التحميل.',gameCode:'رمز اللعبة',players:'اللاعبون',you:'(أنت)',start:'ابدأ اللعبة',need4:'يلزم 4 لاعبين على الأقل. شارك الرمز مع أصدقائك.',waitHost:'بانتظار المضيف لبدء اللعبة…',yourRole:'دورك',team:'الفريق: ',out:'💀 لقد خرجت. تابع بقية اللعبة.',victim:'اختر ضحية',protect:'اختر من تحميه',investigate:'اختر من تحقق معه',sleep:'🌙 حلّ الليل. أغمض عينيك…',discuss:'☀️ ناقشوا ثم صوّتوا لإخراج أحد',skip:'تخطي',locked:'تم تثبيت اختيارك. بانتظار الآخرين (يمكنك تغييره).',invres:'🕵️ الجولة {0}: {1} {2}.',ismafia:'من المافيا',notmafia:'ليس من المافيا',story:'القصة',hostskip:'المضيف: تخطي الانتظار',again:'العب مجددًا',leave:'مغادرة اللعبة',voiceJoin:'انضم إلى الدردشة الصوتية',mute:'كتم الميكروفون',unmute:'تشغيل الميكروفون',inVoice:'{0} في الدردشة الصوتية',voiceNote:'يُكتم الجميع أثناء حديث الراوي.',win:'فوز {2}!',night:'الليلة {0}: تنام المدينة…',died:'اليوم {0}: عُثر على {1} ميتًا. كان {2}.',safe:'اليوم {0}: يستيقظ الجميع. لم يمت أحد هذه الليلة!',voted:'صوّتت المدينة لإخراج {1}، وكان {2}.',tie:'تعادل التصويت أو تم تخطيه. لم يخرج أحد.',jester:'كان {1} المهرّج وخدع المدينة!',left:'غادر {1} اللعبة.',r_mafia:'🔪 المافيا',r_doctor:'🩺 الطبيب',r_detective:'🕵️ المحقق',r_villager:'🏘️ قروي',r_jester:'🃏 المهرّج',r_town:'🏘️ المدينة',h_mafia:'اختر ضحية لتقضي عليها الليلة. يجب أن يتفق أفراد المافيا.',h_doctor:'اختر من تحميه الليلة (يمكنك اختيار نفسك).',h_detective:'اختر من تحقق معه لتعرف إن كان من المافيا.',h_villager:'تنام الليلة. في النهار اكشف المافيا وصوّت لإخراجهم.',h_jester:'تفوز إذا صوتت المدينة لإخراجك. تصرّف بشكل مريب!'}};
+const t=(k,...a)=>(S[L][k]||k).replace(/\{(\d)\}/g,(_,i)=>a[i]??'');
+const rn=r=>t('r_'+r),logText=e=>t(e.k,e.d||'',e.n||'',e.r?rn(e.r):'');
+let db,uid,code='',g=null,acts={},err='',busy=false,ready=false,spoken=-1,unsubs=[],stream=null,micOff=false,narrating=false;
+const pcs={},auds={},R=()=>document.getElementById('app');
+const nm=i=>esc((acts[i]&&acts[i].name)||'?');
 const gref=()=>db.doc('mafia/'+code),aref=()=>db.doc('mafia/'+code+'/acts/'+uid);
 
 function init(){
-  try{
-    const cfg=window.FIREBASE_CONFIG;
-    if(cfg&&cfg.projectId&&cfg.projectId!=='YOUR_PROJECT_ID'){
-      firebase.initializeApp(cfg);
-      db=firebase.firestore();
-      uid=localStorage.getItem('mafia_uid');
-      if(!uid){uid='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('mafia_uid',uid)}
-    }
+  try{const c=window.FIREBASE_CONFIG;
+    if(c&&c.projectId&&c.projectId!=='YOUR_PROJECT_ID'){firebase.initializeApp(c);db=firebase.firestore();uid=localStorage.getItem('mafia_uid');
+      if(!uid){uid='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('mafia_uid',uid)}}
   }catch(e){console.error(e)}
   ready=true;render();
+  try{const s=JSON.parse(localStorage.getItem('mafia_game')||'null');if(db&&s)enter(s.code,s.name,false)}catch(e){}
 }
 async function enter(c,name,create){
   try{
-    code=c.trim().toUpperCase();if(!code||!name.trim()){err='Enter your name and a code.';return render()}
+    code=c.trim().toUpperCase();name=name.trim().slice(0,16);
+    if(!code||!name){err=t('errName');return render()}
     const s=await gref().get();
-    if(create&&s.exists){err='That code is taken.';return render()}
-    if(!create&&!s.exists){err='No game with that code.';return render()}
+    if(create&&s.exists){err=t('errTaken');return render()}
+    if(!create&&!s.exists){localStorage.removeItem('mafia_game');err=t('errNone');return render()}
     if(create)await gref().set({host:uid,phase:'lobby',round:0,log:[],roles:{},alive:{},invest:{},winner:''});
     const a=await aref().get();
-    if(!a.exists)await aref().set({name:name.trim().slice(0,16),key:'',target:''});
-    gref().onSnapshot(x=>{g=x.data();step();render()});
-    db.collection('mafia/'+code+'/acts').onSnapshot(q=>{acts={};q.docs.forEach(d=>acts[d.id]=d.data());step();render()});
-  }catch(e){err='Could not connect: '+(e.message||e.code);render()}
+    if(!a.exists)await aref().set({name,key:'',target:'',left:false,voice:false});
+    else if(a.data().left)await aref().update({left:false});
+    localStorage.setItem('mafia_game',JSON.stringify({code,name}));err='';
+    unsubs.push(gref().onSnapshot(x=>{g=x.data();onG();step();render()}));
+    unsubs.push(db.collection('mafia/'+code+'/acts').onSnapshot(q=>{acts={};q.docs.forEach(d=>acts[d.id]=d.data());step();syncVoice();render()}));
+  }catch(e){err=t('errConn')+(e.message||e.code);render()}
 }
+async function leave(){
+  try{await aref().update({left:true,voice:false})}catch(e){}
+  stopVoice();unsubs.forEach(f=>f());unsubs=[];localStorage.removeItem('mafia_game');g=null;acts={};code='';spoken=-1;render();
+}
+/* narrator */
+function onG(){
+  if(!g)return;
+  if(spoken<0)spoken=g.log.length;
+  if(g.log.length<spoken)spoken=0;
+  if(g.log.length>spoken){narrate(g.log.slice(spoken));spoken=g.log.length}
+}
+function narrate(es){
+  if(!window.speechSynthesis)return;
+  es.forEach(e=>{
+    const u=new SpeechSynthesisUtterance(logText(e).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,''));
+    u.lang=L==='ar'?'ar-SA':'en-US';
+    u.onstart=()=>{narrating=true;setMute()};
+    u.onend=u.onerror=()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending){narrating=false;setMute()}};
+    speechSynthesis.speak(u);
+  });
+}
+function setMute(){
+  if(stream)stream.getAudioTracks().forEach(x=>x.enabled=!narrating&&!micOff);
+  Object.values(auds).forEach(a=>a.muted=narrating);
+}
+/* voice chat (peer to peer, signaling through Firestore) */
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+const gathered=pc=>new Promise(r=>{
+  if(pc.iceGatheringState==='complete')return r();
+  const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);r()}};
+  pc.addEventListener('icegatheringstatechange',f);setTimeout(r,4000);
+});
+async function joinVoice(){
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});await aref().update({voice:true});setMute();syncVoice();render()}
+  catch(e){err=t('errMic');render()}
+}
+function stopVoice(){Object.keys(pcs).forEach(closePc);if(stream)stream.getTracks().forEach(x=>x.stop());stream=null}
+function closePc(j){
+  const p=pcs[j];if(p){p.pc.close();if(p.unsub)p.unsub()}delete pcs[j];
+  if(auds[j]){auds[j].remove();delete auds[j]}
+}
+function syncVoice(){
+  if(!stream)return;
+  const want=Object.keys(acts).filter(j=>j!==uid&&acts[j].voice&&!acts[j].left);
+  Object.keys(pcs).forEach(j=>{if(!want.includes(j))closePc(j)});
+  want.forEach(j=>{if(!pcs[j])connect(j)});
+}
+function connect(j){
+  const off=uid<j,ref=db.doc('mafia/'+code+'/sig/'+(off?uid+'_'+j:j+'_'+uid));
+  const pc=new RTCPeerConnection(ICE),p=pcs[j]={pc,offer:''};
+  stream.getTracks().forEach(x=>pc.addTrack(x,stream));
+  pc.ontrack=e=>{let a=auds[j];if(!a){a=auds[j]=document.createElement('audio');a.autoplay=true;document.body.appendChild(a)}a.srcObject=e.streams[0];a.muted=narrating};
+  if(off)pc.createOffer().then(o=>pc.setLocalDescription(o)).then(()=>gathered(pc)).then(()=>{p.offer=JSON.stringify(pc.localDescription);return ref.set({offer:p.offer})}).catch(console.error);
+  p.unsub=ref.onSnapshot(async s=>{
+    const d=s.data();if(!d)return;
+    try{
+      if(off){if(d.offer===p.offer&&d.answer&&!pc.remoteDescription)await pc.setRemoteDescription(JSON.parse(d.answer))}
+      else if(d.offer&&d.offer!==p.offer){
+        if(p.offer){closePc(j);connect(j);return}
+        p.offer=d.offer;await pc.setRemoteDescription(JSON.parse(d.offer));
+        await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);
+        await ref.update({answer:JSON.stringify(pc.localDescription)});
+      }
+    }catch(e){console.error(e)}
+  });
+}
+/* game engine (runs in the host's browser) */
 function win(alive,roles){
   const ids=Object.keys(alive).filter(i=>alive[i]),m=ids.filter(i=>roles[i]==='mafia').length;
-  return m===0?'Town':(m>=ids.length-m?'Mafia':'');
+  return m===0?'town':(m>=ids.length-m?'mafia':'');
 }
 async function start(){
-  const ids=Object.keys(acts).filter(i=>acts[i].name);
-  if(ids.length<4)return;
+  const ids=Object.keys(acts).filter(i=>acts[i].name&&!acts[i].left),n=ids.length;
+  if(n<4)return;
   ids.sort(()=>Math.random()-.5);
-  const m=Math.max(1,Math.floor(ids.length/3)),roles={},alive={};
-  ids.forEach((i,k)=>{roles[i]=k<m?'mafia':k===m?'doctor':k===m+1?'detective':'villager';alive[i]=true});
-  await gref().update({roles,alive,phase:'night',round:1,invest:{},winner:'',log:['🌙 Night 1: the town falls asleep…']});
+  const m=Math.max(1,Math.floor(n/3)),roles={},alive={};
+  ids.forEach((i,k)=>{roles[i]=k<m?'mafia':k===m?'doctor':k===m+1?'detective':(k===m+2&&n>=6)?'jester':'villager';alive[i]=true});
+  await gref().update({roles,alive,phase:'night',round:1,invest:{},winner:'',log:[{k:'night',d:1}]});
 }
 async function step(force){
-  if(!g||g.host!==uid||busy||g.winner||g.phase==='lobby')return;
+  if(g&&g.host!==uid&&acts[g.host]&&acts[g.host].left){
+    const c=Object.keys(acts).filter(i=>acts[i].name&&!acts[i].left).sort()[0];
+    if(c===uid)gref().update({host:uid});return;
+  }
+  if(!g||g.host!==uid||busy||g.winner||g.phase==='lobby'||g.phase==='over')return;
   const ids=Object.keys(g.roles).filter(i=>g.alive[i]),r=g.round;
-  const ok=(i,k)=>acts[i]&&acts[i].key===k&&acts[i].target;
+  const gone=ids.filter(i=>acts[i]&&acts[i].left);
   const log=g.log.slice(),alive={...g.alive},invest={...g.invest};
+  const ok=(i,k)=>acts[i]&&acts[i].key===k&&acts[i].target;
+  if(gone.length){
+    busy=true;gone.forEach(i=>{alive[i]=false;log.push({k:'left',n:acts[i].name})});
+    const w=win(alive,g.roles);if(w)log.push({k:'win',r:w});
+    await gref().update({alive,log,winner:w,phase:w?'over':g.phase});busy=false;return;
+  }
+  let w='';
   if(g.phase==='night'){
-    const k='n'+r,actors=ids.filter(i=>g.roles[i]!=='villager');
+    const k='n'+r,actors=ids.filter(i=>g.roles[i]!=='villager'&&g.roles[i]!=='jester');
     if(!force&&!actors.every(i=>ok(i,k)))return;
     busy=true;
     const cnt={};ids.filter(i=>g.roles[i]==='mafia'&&ok(i,k)).forEach(i=>{const t=acts[i].target;cnt[t]=(cnt[t]||0)+1});
     const v=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
     const doc=ids.find(i=>g.roles[i]==='doctor'),det=ids.find(i=>g.roles[i]==='detective');
     if(det&&ok(det,k))invest[det]={round:r,target:acts[det].target,mafia:g.roles[acts[det].target]==='mafia'};
-    if(v&&!(doc&&ok(doc,k)&&acts[doc].target===v)){alive[v]=false;log.push('☀️ Day '+r+': '+(acts[v]?acts[v].name:'Someone')+' was found dead. They were a '+RL[g.roles[v]]+'.')}
-    else log.push('☀️ Day '+r+': everyone wakes up. Nobody died last night!');
-    const w=win(alive,g.roles);
+    if(v&&!(doc&&ok(doc,k)&&acts[doc].target===v)){alive[v]=false;log.push({k:'died',d:r,n:acts[v].name,r:g.roles[v]})}
+    else log.push({k:'safe',d:r});
+    w=win(alive,g.roles);if(w)log.push({k:'win',r:w});
     await gref().update({alive,invest,log,phase:w?'over':'day',winner:w});
   }else if(g.phase==='day'){
     const k='d'+r;
@@ -97,63 +178,65 @@ async function step(force){
     busy=true;
     const cnt={};ids.filter(i=>ok(i,k)&&acts[i].target!=='none').forEach(i=>{const t=acts[i].target;cnt[t]=(cnt[t]||0)+1});
     const s=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
-    if(s.length&&(s.length===1||cnt[s[0]]>cnt[s[1]])){alive[s[0]]=false;log.push('⚖️ The town voted out '+acts[s[0]].name+', a '+RL[g.roles[s[0]]]+'.')}
-    else log.push('⚖️ The vote was tied or skipped. No one was eliminated.');
-    const w=win(alive,g.roles);
-    if(!w)log.push('🌙 Night '+(r+1)+': the town falls asleep…');
+    if(s.length&&(s.length===1||cnt[s[0]]>cnt[s[1]])){
+      const x=s[0];alive[x]=false;
+      if(g.roles[x]==='jester'){log.push({k:'jester',n:acts[x].name});w='jester'}
+      else log.push({k:'voted',n:acts[x].name,r:g.roles[x]});
+    }else log.push({k:'tie'});
+    w=w||win(alive,g.roles);
+    if(w)log.push({k:'win',r:w});else log.push({k:'night',d:r+1});
     await gref().update({alive,log,round:r+1,phase:w?'over':'night',winner:w});
   }
   busy=false;
 }
-async function act(t){
-  const k=(g.phase==='night'?'n':'d')+g.round;
-  await aref().update({key:k,target:t});
-}
+async function act(x){await aref().update({key:(g.phase==='night'?'n':'d')+g.round,target:x})}
+/* screens */
 function render(){
-  const el=R();
-  if(!ready)return;
-  if(!db||!uid){el.innerHTML='<h1>🎭 Mafia</h1><div class="card">Firebase is not set up yet. Open <code>firebase-config.js</code>, paste your Firebase project settings, and reload. See the README for the 5-minute setup.</div>';return}
+  const el=R();if(!ready)return;
+  if(!db||!uid){el.innerHTML='<h1>🎭 '+t('title')+'</h1><div class="card">'+t('setup')+'</div>';return}
   if(!g){
-    el.innerHTML='<h1>🎭 Mafia</h1><p class="mut">Online party game for 4+ players. The app narrates the whole game.</p><div class="card"><input id="n" placeholder="Your name" maxlength="16"><input id="c" placeholder="Game code (e.g. WOLF)" maxlength="8"><div class="grid"><button class="p" id="cr">Create game</button><button id="jn">Join game</button></div>'+(err?'<p style="color:var(--ac)">'+esc(err)+'</p>':'')+'</div>';
+    el.innerHTML='<h1>🎭 '+t('title')+'</h1><p class="mut">'+t('tag')+'</p><div class="card"><input id="n" placeholder="'+t('ph_name')+'" maxlength="16"><input id="c" placeholder="'+t('ph_code')+'" maxlength="8"><div class="grid"><button class="p" id="cr">'+t('create')+'</button><button id="jn">'+t('join')+'</button></div>'+(err?'<p style="color:var(--ac)">'+esc(err)+'</p>':'')+'</div>';
     el.querySelector('#cr').onclick=()=>enter(el.querySelector('#c').value,el.querySelector('#n').value,true);
     el.querySelector('#jn').onclick=()=>enter(el.querySelector('#c').value,el.querySelector('#n').value,false);
     return;
   }
-  const names=Object.keys(acts).filter(i=>acts[i].name),host=g.host===uid;
-  let h='<h1>🎭 Mafia</h1><div class="mut">Game code</div><div class="code">'+esc(code)+'</div>';
+  const names=Object.keys(acts).filter(i=>acts[i].name&&!acts[i].left),host=g.host===uid;
+  let h='<h1>🎭 '+t('title')+'</h1><div class="mut">'+t('gameCode')+'</div><div class="code">'+esc(code)+'</div>';
+  const vc='<div class="card">🎤 '+(stream?'<button id="mt">'+t(micOff?'unmute':'mute')+'</button> <span class="mut">'+t('inVoice',Object.keys(acts).filter(i=>acts[i].voice&&!acts[i].left).length)+'</span>':'<button id="vj">'+t('voiceJoin')+'</button>')+(err&&g?'<p style="color:var(--ac)">'+esc(err)+'</p>':'')+'<p class="mut">'+t('voiceNote')+'</p></div>';
   if(g.phase==='lobby'){
-    h+='<div class="card"><b>Players ('+names.length+')</b><div class="grid">'+names.map(i=>'<span>'+nm(i)+(i===uid?' (you)':'')+'</span>').join('')+'</div></div>';
-    h+=host?'<button class="p" id="st" '+(names.length<4?'disabled':'')+'>Start game</button><p class="mut">Needs at least 4 players. Share the code with friends.</p>':'<p class="mut">Waiting for the host to start…</p>';
+    h+='<div class="card"><b>'+t('players')+' ('+names.length+')</b><div class="grid">'+names.map(i=>'<span>'+nm(i)+(i===uid?' '+t('you'):'')+'</span>').join('')+'</div></div>'+vc;
+    h+=host?'<button class="p" id="st" '+(names.length<4?'disabled':'')+'>'+t('start')+'</button><p class="mut">'+t('need4')+'</p>':'<p class="mut">'+t('waitHost')+'</p>';
   }else{
-    const my=g.roles[uid],alive=g.alive[uid],ids=Object.keys(g.roles);
-    const al=ids.filter(i=>g.alive[i]);
-    if(my)h+='<div class="card"><div class="mut">Your role</div><div class="role">'+RL[my]+'</div><div class="mut">'+HELP[my]+'</div>'+(my==='mafia'?'<div class="mut">Team: '+ids.filter(i=>g.roles[i]==='mafia').map(nm).join(', ')+'</div>':'')+'</div>';
-    if(g.phase==='over')h+='<div class="card"><div class="role">🏆 '+g.winner+' wins!</div><div class="grid">'+ids.map(i=>'<span>'+nm(i)+': '+RL[g.roles[i]]+'</span>').join('<br>')+'</div></div>';
-    else if(!alive)h+='<div class="card">💀 You are out. Watch the rest of the game.</div>';
+    const my=g.roles[uid],alive=g.alive[uid],ids=Object.keys(g.roles),al=ids.filter(i=>g.alive[i]);
+    if(my)h+='<div class="card"><div class="mut">'+t('yourRole')+'</div><div class="role">'+rn(my)+'</div><div class="mut">'+t('h_'+my)+'</div>'+(my==='mafia'?'<div class="mut">'+t('team')+ids.filter(i=>g.roles[i]==='mafia').map(nm).join(', ')+'</div>':'')+'</div>';
+    if(g.phase==='over')h+='<div class="card"><div class="role">🏆 '+esc(logText({k:'win',r:g.winner}))+'</div><div class="mut">'+ids.map(i=>nm(i)+': '+rn(g.roles[i])).join('<br>')+'</div></div>';
+    else if(!alive)h+='<div class="card">'+t('out')+'</div>';
     else{
       const k=(g.phase==='night'?'n':'d')+g.round,mine=acts[uid]&&acts[uid].key===k?acts[uid].target:'';
       let opts=null,title='';
       if(g.phase==='night'){
-        if(my==='mafia'){opts=al.filter(i=>g.roles[i]!=='mafia');title='Choose a victim'}
-        else if(my==='doctor'){opts=al;title='Choose who to protect'}
-        else if(my==='detective'){opts=al.filter(i=>i!==uid);title='Choose who to investigate'}
-        else title='🌙 Night falls. Close your eyes…';
-      }else{opts=al.filter(i=>i!==uid);title='☀️ Discuss, then vote someone out'}
+        if(my==='mafia'){opts=al.filter(i=>g.roles[i]!=='mafia');title=t('victim')}
+        else if(my==='doctor'){opts=al;title=t('protect')}
+        else if(my==='detective'){opts=al.filter(i=>i!==uid);title=t('investigate')}
+        else title=t('sleep');
+      }else{opts=al.filter(i=>i!==uid);title=t('discuss')}
       h+='<div class="card"><b>'+title+'</b>';
-      if(opts){h+='<div class="grid">'+opts.map(i=>'<button data-t="'+esc(i)+'" class="'+(mine===i?'sel':'')+'">'+nm(i)+'</button>').join('')+(g.phase==='day'?'<button data-t="none" class="'+(mine==='none'?'sel':'')+'">Skip</button>':'')+'</div>'+(mine?'<p class="mut">Choice locked in. Waiting for others (you can change it).</p>':'')}
+      if(opts)h+='<div class="grid">'+opts.map(i=>'<button data-t="'+esc(i)+'" class="'+(mine===i?'sel':'')+'">'+nm(i)+'</button>').join('')+(g.phase==='day'?'<button data-t="none" class="'+(mine==='none'?'sel':'')+'">'+t('skip')+'</button>':'')+'</div>'+(mine?'<p class="mut">'+t('locked')+'</p>':'');
       const inv=g.invest&&g.invest[uid];
-      if(inv)h+='<p>🕵️ Round '+inv.round+': '+nm(inv.target)+' is '+(inv.mafia?'<b>Mafia</b>':'<b>not Mafia</b>')+'.</p>';
+      if(inv)h+='<p>'+esc(t('invres',inv.round,(acts[inv.target]||{}).name||'?',t(inv.mafia?'ismafia':'notmafia')))+'</p>';
       h+='</div>';
     }
-    h+='<div class="card"><b>Players</b><div class="grid">'+ids.map(i=>'<span class="'+(g.alive[i]?'':'dead')+'">'+nm(i)+'</span>').join('')+'</div></div>';
-    h+='<div class="card"><b>Story</b><ul class="log">'+g.log.slice().reverse().map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></div>';
-    if(host&&g.phase!=='over')h+='<button id="sk">Host: skip waiting</button>';
-    if(host&&g.phase==='over')h+='<button class="p" id="st">Play again</button>';
+    h+='<div class="card"><b>'+t('players')+'</b><div class="grid">'+ids.map(i=>'<span class="'+(g.alive[i]?'':'dead')+'">'+nm(i)+'</span>').join('')+'</div></div>'+vc;
+    h+='<div class="card"><b>'+t('story')+'</b><ul class="log">'+g.log.slice().reverse().map(e=>'<li>'+esc(logText(e))+'</li>').join('')+'</ul></div>';
+    if(host&&g.phase!=='over')h+='<button id="sk">'+t('hostskip')+'</button> ';
+    if(host&&g.phase==='over')h+='<button class="p" id="st">'+t('again')+'</button> ';
   }
+  h+='<button id="lv">'+t('leave')+'</button>';
   el.innerHTML=h;
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>act(b.dataset.t));
-  const st=el.querySelector('#st');if(st)st.onclick=start;
-  const sk=el.querySelector('#sk');if(sk)sk.onclick=()=>step(true);
+  const on=(s,f)=>{const x=el.querySelector(s);if(x)x.onclick=f};
+  on('#st',start);on('#sk',()=>step(true));on('#lv',leave);on('#vj',joinVoice);
+  on('#mt',()=>{micOff=!micOff;setMute();render()});
 }
 init();
 </script></body></html>
