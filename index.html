@@ -24,16 +24,26 @@ button:disabled{opacity:.5}
 .code{font-size:32px;letter-spacing:6px;font-weight:700}
 .role{font-size:20px;font-weight:700;color:var(--ac)}
 .log{margin:0;padding-inline-start:18px}
+.tv{max-width:none;text-align:center}.tv h1{font-size:48px}.tv .code{font-size:96px}.tv .mut{font-size:24px}
+.tvp{font-size:32px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.night{position:fixed;inset:0;background:#05040c;overflow:hidden;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#cfd3ff;font-size:40px}
+.star{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;animation:tw 3s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
+.moon{font-size:140px;animation:fl 6s infinite ease-in-out}@keyframes fl{50%{transform:translateY(-14px)}}
+.rev{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;color:var(--tx)}
+.rc{background:var(--card);border:4px solid var(--ac);border-radius:24px;padding:48px 80px;font-size:48px;text-align:center;animation:pop .6s}
+@keyframes pop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
 </style></head><body><main id="app"><p class="mut">Loading…</p></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L=(navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en';
 document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
-const S={en:{title:'Mafia',tag:'Online party game for 4+ players. The app narrates the whole game.',ph_name:'Your name',ph_code:'Game code (e.g. WOLF)',create:'Create game',join:'Join game',errName:'Enter your name and a code.',errTaken:'That code is taken.',errNone:'No game with that code.',errConn:'Could not connect: ',errMic:'Could not access the microphone.',setup:'Firebase is not set up yet. Open firebase-config.js, paste your Firebase settings, and reload.',gameCode:'Game code',players:'Players',you:'(you)',start:'Start game',need4:'Needs at least 4 players. Share the code with friends.',waitHost:'Waiting for the host to start…',yourRole:'Your role',team:'Team: ',out:'💀 You are out. Watch the rest of the game.',victim:'Choose a victim',protect:'Choose who to protect',investigate:'Choose who to investigate',sleep:'🌙 Night falls. Close your eyes…',discuss:'☀️ Discuss, then vote someone out',skip:'Skip',locked:'Choice locked in. Waiting for others (you can change it).',invres:'🕵️ Round {0}: {1} is {2}.',ismafia:'Mafia',notmafia:'not Mafia',story:'Story',hostskip:'Host: skip waiting',again:'Play again',leave:'Leave game',voiceJoin:'Join voice chat',mute:'Mute mic',unmute:'Unmute mic',inVoice:'{0} in voice',voiceNote:'Everyone is muted while the narrator speaks.',win:'{2} wins!',night:'Night {0}: the town falls asleep…',died:'Day {0}: {1} was found dead. They were a {2}.',safe:'Day {0}: everyone wakes up. Nobody died last night!',voted:'The town voted out {1}, a {2}.',tie:'The vote was tied or skipped. No one was eliminated.',jester:'{1} was the Jester and tricked the town!',left:'{1} left the game.',r_mafia:'🔪 Mafia',r_doctor:'🩺 Doctor',r_detective:'🕵️ Detective',r_villager:'🏘️ Villager',r_jester:'🃏 Jester',r_town:'🏘️ Town',h_mafia:'Pick a victim to eliminate tonight. Mafia members must agree.',h_doctor:'Pick someone to protect tonight (you may pick yourself).',h_detective:'Pick someone to investigate. You will learn if they are Mafia.',h_villager:'You sleep tonight. In the day, find the Mafia and vote them out.',h_jester:'You win if the town votes you out. Act suspicious!'},
-ar:{title:'مافيا',tag:'لعبة جماعية عبر الإنترنت لـ 4 لاعبين أو أكثر. التطبيق يروي اللعبة كاملة.',ph_name:'اسمك',ph_code:'رمز اللعبة (مثال: WOLF)',create:'إنشاء لعبة',join:'انضمام',errName:'أدخل اسمك ورمز اللعبة.',errTaken:'هذا الرمز مستخدم.',errNone:'لا توجد لعبة بهذا الرمز.',errConn:'تعذّر الاتصال: ',errMic:'تعذّر الوصول إلى الميكروفون.',setup:'لم يتم إعداد Firebase بعد. افتح firebase-config.js والصق إعداداتك ثم أعد التحميل.',gameCode:'رمز اللعبة',players:'اللاعبون',you:'(أنت)',start:'ابدأ اللعبة',need4:'يلزم 4 لاعبين على الأقل. شارك الرمز مع أصدقائك.',waitHost:'بانتظار المضيف لبدء اللعبة…',yourRole:'دورك',team:'الفريق: ',out:'💀 لقد خرجت. تابع بقية اللعبة.',victim:'اختر ضحية',protect:'اختر من تحميه',investigate:'اختر من تحقق معه',sleep:'🌙 حلّ الليل. أغمض عينيك…',discuss:'☀️ ناقشوا ثم صوّتوا لإخراج أحد',skip:'تخطي',locked:'تم تثبيت اختيارك. بانتظار الآخرين (يمكنك تغييره).',invres:'🕵️ الجولة {0}: {1} {2}.',ismafia:'من المافيا',notmafia:'ليس من المافيا',story:'القصة',hostskip:'المضيف: تخطي الانتظار',again:'العب مجددًا',leave:'مغادرة اللعبة',voiceJoin:'انضم إلى الدردشة الصوتية',mute:'كتم الميكروفون',unmute:'تشغيل الميكروفون',inVoice:'{0} في الدردشة الصوتية',voiceNote:'يُكتم الجميع أثناء حديث الراوي.',win:'فوز {2}!',night:'الليلة {0}: تنام المدينة…',died:'اليوم {0}: عُثر على {1} ميتًا. كان {2}.',safe:'اليوم {0}: يستيقظ الجميع. لم يمت أحد هذه الليلة!',voted:'صوّتت المدينة لإخراج {1}، وكان {2}.',tie:'تعادل التصويت أو تم تخطيه. لم يخرج أحد.',jester:'كان {1} المهرّج وخدع المدينة!',left:'غادر {1} اللعبة.',r_mafia:'🔪 المافيا',r_doctor:'🩺 الطبيب',r_detective:'🕵️ المحقق',r_villager:'🏘️ قروي',r_jester:'🃏 المهرّج',r_town:'🏘️ المدينة',h_mafia:'اختر ضحية لتقضي عليها الليلة. يجب أن يتفق أفراد المافيا.',h_doctor:'اختر من تحميه الليلة (يمكنك اختيار نفسك).',h_detective:'اختر من تحقق معه لتعرف إن كان من المافيا.',h_villager:'تنام الليلة. في النهار اكشف المافيا وصوّت لإخراجهم.',h_jester:'تفوز إذا صوتت المدينة لإخراجك. تصرّف بشكل مريب!'}};
+const S={en:{title:'Mafia',tag:'Online party game for 4+ players. The app narrates the whole game.',ph_name:'Your name',ph_code:'Game code (e.g. WOLF)',create:'Create game',join:'Join game',errName:'Enter your name and a code.',errTaken:'That code is taken.',errNone:'No game with that code.',errConn:'Could not connect: ',errMic:'Could not access the microphone.',setup:'Firebase is not set up yet. Open firebase-config.js, paste your Firebase settings, and reload.',gameCode:'Game code',players:'Players',you:'(you)',start:'Start game',need4:'Needs at least 4 players. Share the code with friends.',waitHost:'Waiting for the host to start…',yourRole:'Your role',team:'Team: ',out:'💀 You are out. Watch the rest of the game.',victim:'Choose a victim',protect:'Choose who to protect',investigate:'Choose who to investigate',sleep:'🌙 Night falls. Close your eyes…',discuss:'☀️ Discuss, then vote someone out',skip:'Skip',locked:'Choice locked in. Waiting for others (you can change it).',invres:'🕵️ Round {0}: {1} is {2}.',ismafia:'Mafia',notmafia:'not Mafia',story:'Story',hostskip:'Host: skip waiting',again:'Play again',leave:'Leave game',voiceJoin:'Join voice chat',mute:'Mute mic',unmute:'Unmute mic',inVoice:'{0} in voice',voiceNote:'Everyone is muted while the narrator speaks.',win:'{2} wins!',night:'Night {0}: the town falls asleep…',died:'Day {0}: {1} was found dead. They were a {2}.',safe:'Day {0}: everyone wakes up. Nobody died last night!',voted:'The town voted out {1}, a {2}.',tie:'The vote was tied or skipped. No one was eliminated.',jester:'{1} was the Jester and tricked the town!',left:'{1} left the game.',r_mafia:'🔪 Mafia',r_doctor:'🩺 Doctor',r_detective:'🕵️ Detective',r_villager:'🏘️ Villager',r_jester:'🃏 Jester',r_town:'🏘️ Town',tvBtn:'📺 TV mode',tvHelp:'Show the game on a TV. Enter the game code from the host phone.',tvGo:'Show on TV',tvExit:'Exit TV mode',back:'Back',scan:'Scan to join or enter the code',rvl:'👁️ Tap to reveal your role',hid:'Hide role',nightTv:'Night {0}: the town sleeps…',dayTv:'Day {0}',h_mafia:'Pick a victim to eliminate tonight. Mafia members must agree.',h_doctor:'Pick someone to protect tonight (you may pick yourself).',h_detective:'Pick someone to investigate. You will learn if they are Mafia.',h_villager:'You sleep tonight. In the day, find the Mafia and vote them out.',h_jester:'You win if the town votes you out. Act suspicious!'},
+ar:{title:'مافيا',tag:'لعبة جماعية عبر الإنترنت لـ 4 لاعبين أو أكثر. التطبيق يروي اللعبة كاملة.',ph_name:'اسمك',ph_code:'رمز اللعبة (مثال: WOLF)',create:'إنشاء لعبة',join:'انضمام',errName:'أدخل اسمك ورمز اللعبة.',errTaken:'هذا الرمز مستخدم.',errNone:'لا توجد لعبة بهذا الرمز.',errConn:'تعذّر الاتصال: ',errMic:'تعذّر الوصول إلى الميكروفون.',setup:'لم يتم إعداد Firebase بعد. افتح firebase-config.js والصق إعداداتك ثم أعد التحميل.',gameCode:'رمز اللعبة',players:'اللاعبون',you:'(أنت)',start:'ابدأ اللعبة',need4:'يلزم 4 لاعبين على الأقل. شارك الرمز مع أصدقائك.',waitHost:'بانتظار المضيف لبدء اللعبة…',yourRole:'دورك',team:'الفريق: ',out:'💀 لقد خرجت. تابع بقية اللعبة.',victim:'اختر ضحية',protect:'اختر من تحميه',investigate:'اختر من تحقق معه',sleep:'🌙 حلّ الليل. أغمض عينيك…',discuss:'☀️ ناقشوا ثم صوّتوا لإخراج أحد',skip:'تخطي',locked:'تم تثبيت اختيارك. بانتظار الآخرين (يمكنك تغييره).',invres:'🕵️ الجولة {0}: {1} {2}.',ismafia:'من المافيا',notmafia:'ليس من المافيا',story:'القصة',hostskip:'المضيف: تخطي الانتظار',again:'العب مجددًا',leave:'مغادرة اللعبة',voiceJoin:'انضم إلى الدردشة الصوتية',mute:'كتم الميكروفون',unmute:'تشغيل الميكروفون',inVoice:'{0} في الدردشة الصوتية',voiceNote:'يُكتم الجميع أثناء حديث الراوي.',win:'فوز {2}!',night:'الليلة {0}: تنام المدينة…',died:'اليوم {0}: عُثر على {1} ميتًا. كان {2}.',safe:'اليوم {0}: يستيقظ الجميع. لم يمت أحد هذه الليلة!',voted:'صوّتت المدينة لإخراج {1}، وكان {2}.',tie:'تعادل التصويت أو تم تخطيه. لم يخرج أحد.',jester:'كان {1} المهرّج وخدع المدينة!',left:'غادر {1} اللعبة.',r_mafia:'🔪 المافيا',r_doctor:'🩺 الطبيب',r_detective:'🕵️ المحقق',r_villager:'🏘️ قروي',r_jester:'🃏 المهرّج',r_town:'🏘️ المدينة',tvBtn:'📺 وضع التلفاز',tvHelp:'اعرض اللعبة على التلفاز. أدخل رمز اللعبة من هاتف المضيف.',tvGo:'اعرض على التلفاز',tvExit:'الخروج من وضع التلفاز',back:'رجوع',scan:'امسح الرمز للانضمام أو أدخله',rvl:'👁️ اضغط لإظهار دورك',hid:'إخفاء الدور',nightTv:'الليلة {0}: المدينة نائمة…',dayTv:'اليوم {0}',h_mafia:'اختر ضحية لتقضي عليها الليلة. يجب أن يتفق أفراد المافيا.',h_doctor:'اختر من تحميه الليلة (يمكنك اختيار نفسك).',h_detective:'اختر من تحقق معه لتعرف إن كان من المافيا.',h_villager:'تنام الليلة. في النهار اكشف المافيا وصوّت لإخراجهم.',h_jester:'تفوز إذا صوتت المدينة لإخراجك. تصرّف بشكل مريب!'}};
 const t=(k,...a)=>(S[L][k]||k).replace(/\{(\d)\}/g,(_,i)=>a[i]??'');
 const rn=r=>t('r_'+r),logText=e=>t(e.k,e.d||'',e.n||'',e.r?rn(e.r):'');
 let db,uid,code='',g=null,acts={},err='',busy=false,ready=false,spoken=-1,unsubs=[],stream=null,micOff=false,narrating=false;
@@ -41,12 +51,15 @@ const pcs={},auds={},R=()=>document.getElementById('app');
 const nm=i=>esc((acts[i]&&acts[i].name)||'?');
 const gref=()=>db.doc('mafia/'+code),aref=()=>db.doc('mafia/'+code+'/acts/'+uid);
 
+let tvMode=false,reveal=null,showRole=false;
+const STARS=Array.from({length:70},()=>'<i class="star" style="left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;animation-delay:'+Math.random()*3+'s"></i>').join('');
 function init(){
   try{const c=window.FIREBASE_CONFIG;
     if(c&&c.projectId&&c.projectId!=='YOUR_PROJECT_ID'){firebase.initializeApp(c);db=firebase.firestore();uid=localStorage.getItem('mafia_uid');
       if(!uid){uid='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('mafia_uid',uid)}}
   }catch(e){console.error(e)}
   ready=true;render();
+  const tvc=localStorage.getItem('mafia_tv');if(db&&tvc){tvMode=true;enterTV(tvc);return}
   try{const s=JSON.parse(localStorage.getItem('mafia_game')||'null');if(db&&s)enter(s.code,s.name,false)}catch(e){}
 }
 async function enter(c,name,create){
@@ -69,6 +82,19 @@ async function leave(){
   try{await aref().update({left:true,voice:false})}catch(e){}
   stopVoice();unsubs.forEach(f=>f());unsubs=[];localStorage.removeItem('mafia_game');g=null;acts={};code='';spoken=-1;render();
 }
+async function enterTV(c){
+  try{
+    code=c.trim().toUpperCase();const s=await gref().get();
+    if(!s.exists){localStorage.removeItem('mafia_tv');err=t('errNone');return render()}
+    await gref().update({tv:true});localStorage.setItem('mafia_tv',code);err='';
+    unsubs.push(gref().onSnapshot(x=>{g=x.data();onG();render()}));
+    unsubs.push(db.collection('mafia/'+code+'/acts').onSnapshot(q=>{acts={};q.docs.forEach(d=>acts[d.id]=d.data());render()}));
+  }catch(e){err=t('errConn')+(e.message||e.code);render()}
+}
+async function exitTV(){
+  try{await gref().update({tv:false})}catch(e){}
+  unsubs.forEach(f=>f());unsubs=[];localStorage.removeItem('mafia_tv');g=null;acts={};code='';spoken=-1;tvMode=false;reveal=null;render();
+}
 /* narrator */
 function onG(){
   if(!g)return;
@@ -77,7 +103,8 @@ function onG(){
   if(g.log.length>spoken){narrate(g.log.slice(spoken));spoken=g.log.length}
 }
 function narrate(es){
-  if(!window.speechSynthesis)return;
+  if(tvMode)es.forEach(e=>{if(['died','voted','jester'].includes(e.k)){reveal={n:e.n,r:e.r||'jester'};boom();setTimeout(()=>{reveal=null;render()},6000)}});
+  if(!window.speechSynthesis||(!tvMode&&g&&g.tv))return;
   es.forEach(e=>{
     const u=new SpeechSynthesisUtterance(logText(e).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,''));
     u.lang=L==='ar'?'ar-SA':'en-US';
@@ -194,21 +221,23 @@ async function act(x){await aref().update({key:(g.phase==='night'?'n':'d')+g.rou
 function render(){
   const el=R();if(!ready)return;
   if(!db||!uid){el.innerHTML='<h1>🎭 '+t('title')+'</h1><div class="card">'+t('setup')+'</div>';return}
+  if(tvMode)return renderTV();
   if(!g){
-    el.innerHTML='<h1>🎭 '+t('title')+'</h1><p class="mut">'+t('tag')+'</p><div class="card"><input id="n" placeholder="'+t('ph_name')+'" maxlength="16"><input id="c" placeholder="'+t('ph_code')+'" maxlength="8"><div class="grid"><button class="p" id="cr">'+t('create')+'</button><button id="jn">'+t('join')+'</button></div>'+(err?'<p style="color:var(--ac)">'+esc(err)+'</p>':'')+'</div>';
+    el.innerHTML='<h1>🎭 '+t('title')+'</h1><p class="mut">'+t('tag')+'</p><div class="card"><input id="n" placeholder="'+t('ph_name')+'" maxlength="16"><input id="c" placeholder="'+t('ph_code')+'" maxlength="8" value="'+esc(new URLSearchParams(location.search).get('code')||'')+'"><div class="grid"><button class="p" id="cr">'+t('create')+'</button><button id="jn">'+t('join')+'</button></div><p><button id="tv">'+t('tvBtn')+'</button></p>'+(err?'<p style="color:var(--ac)">'+esc(err)+'</p>':'')+'</div>';
     el.querySelector('#cr').onclick=()=>enter(el.querySelector('#c').value,el.querySelector('#n').value,true);
     el.querySelector('#jn').onclick=()=>enter(el.querySelector('#c').value,el.querySelector('#n').value,false);
+    el.querySelector('#tv').onclick=()=>{tvMode=true;err='';render()};
     return;
   }
   const names=Object.keys(acts).filter(i=>acts[i].name&&!acts[i].left),host=g.host===uid;
   let h='<h1>🎭 '+t('title')+'</h1><div class="mut">'+t('gameCode')+'</div><div class="code">'+esc(code)+'</div>';
-  const vc='<div class="card">🎤 '+(stream?'<button id="mt">'+t(micOff?'unmute':'mute')+'</button> <span class="mut">'+t('inVoice',Object.keys(acts).filter(i=>acts[i].voice&&!acts[i].left).length)+'</span>':'<button id="vj">'+t('voiceJoin')+'</button>')+(err&&g?'<p style="color:var(--ac)">'+esc(err)+'</p>':'')+'<p class="mut">'+t('voiceNote')+'</p></div>';
+  const vc=g.tv?'':'<div class="card">🎤 '+(stream?'<button id="mt">'+t(micOff?'unmute':'mute')+'</button> <span class="mut">'+t('inVoice',Object.keys(acts).filter(i=>acts[i].voice&&!acts[i].left).length)+'</span>':'<button id="vj">'+t('voiceJoin')+'</button>')+(err&&g?'<p style="color:var(--ac)">'+esc(err)+'</p>':'')+'<p class="mut">'+t('voiceNote')+'</p></div>';
   if(g.phase==='lobby'){
     h+='<div class="card"><b>'+t('players')+' ('+names.length+')</b><div class="grid">'+names.map(i=>'<span>'+nm(i)+(i===uid?' '+t('you'):'')+'</span>').join('')+'</div></div>'+vc;
     h+=host?'<button class="p" id="st" '+(names.length<4?'disabled':'')+'>'+t('start')+'</button><p class="mut">'+t('need4')+'</p>':'<p class="mut">'+t('waitHost')+'</p>';
   }else{
     const my=g.roles[uid],alive=g.alive[uid],ids=Object.keys(g.roles),al=ids.filter(i=>g.alive[i]);
-    if(my)h+='<div class="card"><div class="mut">'+t('yourRole')+'</div><div class="role">'+rn(my)+'</div><div class="mut">'+t('h_'+my)+'</div>'+(my==='mafia'?'<div class="mut">'+t('team')+ids.filter(i=>g.roles[i]==='mafia').map(nm).join(', ')+'</div>':'')+'</div>';
+    if(my)h+=(g.tv&&!showRole)?'<div class="card"><button id="rv">'+t('rvl')+'</button></div>':'<div class="card"><div class="mut">'+t('yourRole')+'</div><div class="role">'+rn(my)+'</div><div class="mut">'+t('h_'+my)+'</div>'+(my==='mafia'?'<div class="mut">'+t('team')+ids.filter(i=>g.roles[i]==='mafia').map(nm).join(', ')+'</div>':'')+'</div>'+(g.tv?'<button id="rh">'+t('hid')+'</button>':'');
     if(g.phase==='over')h+='<div class="card"><div class="role">🏆 '+esc(logText({k:'win',r:g.winner}))+'</div><div class="mut">'+ids.map(i=>nm(i)+': '+rn(g.roles[i])).join('<br>')+'</div></div>';
     else if(!alive)h+='<div class="card">'+t('out')+'</div>';
     else{
@@ -235,8 +264,35 @@ function render(){
   el.innerHTML=h;
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>act(b.dataset.t));
   const on=(s,f)=>{const x=el.querySelector(s);if(x)x.onclick=f};
-  on('#st',start);on('#sk',()=>step(true));on('#lv',leave);on('#vj',joinVoice);
+  on('#rv',()=>{showRole=true;render()});on('#rh',()=>{showRole=false;render()});on('#st',start);on('#sk',()=>step(true));on('#lv',leave);on('#vj',joinVoice);
   on('#mt',()=>{micOff=!micOff;setMute();render()});
+}
+function boom(){
+  try{const c=new(window.AudioContext||window.webkitAudioContext)(),n=c.currentTime,o=c.createOscillator(),a=c.createGain();
+    o.type='sawtooth';o.frequency.setValueAtTime(110,n);o.frequency.exponentialRampToValueAtTime(35,n+1.2);
+    a.gain.setValueAtTime(.6,n);a.gain.exponentialRampToValueAtTime(.001,n+1.6);o.connect(a);a.connect(c.destination);o.start();o.stop(n+1.7);
+    const o2=c.createOscillator(),b=c.createGain();o2.type='square';o2.frequency.value=392;
+    b.gain.setValueAtTime(.0001,n+.5);b.gain.exponentialRampToValueAtTime(.25,n+.55);b.gain.exponentialRampToValueAtTime(.001,n+1.8);
+    o2.connect(b);b.connect(c.destination);o2.start(n+.5);o2.stop(n+1.9);}catch(e){}
+}
+function renderTV(){
+  const el=R();
+  if(!g){
+    el.innerHTML='<h1>'+t('tvBtn')+'</h1><p class="mut">'+t('tvHelp')+'</p><div class="card"><input id="c" placeholder="'+t('ph_code')+'" maxlength="8"><div class="grid"><button class="p" id="go">'+t('tvGo')+'</button><button id="bk">'+t('back')+'</button></div>'+(err?'<p style="color:var(--ac)">'+esc(err)+'</p>':'')+'</div>';
+    el.querySelector('#go').onclick=()=>enterTV(el.querySelector('#c').value);
+    el.querySelector('#bk').onclick=()=>{tvMode=false;err='';render()};
+    return;
+  }
+  const names=Object.keys(acts).filter(i=>acts[i].name&&!acts[i].left),ids=Object.keys(g.roles||{});
+  let h='';
+  if(g.phase==='lobby')h='<div class="tv"><h1>🎭 '+t('title')+'</h1><div class="mut">'+t('scan')+'</div><div class="code">'+esc(code)+'</div><div id="qr" style="display:inline-block;background:#fff;padding:12px;border-radius:12px"></div><div class="card tvp">'+names.map(i=>'<span>'+nm(i)+'</span>').join('')+'</div><p class="mut">'+t('waitHost')+'</p></div>';
+  else if(g.phase==='night')h='<div class="night">'+STARS+'<div class="moon">🌙</div><div>'+t('nightTv',g.round)+'</div></div>';
+  else h='<div class="tv"><h1>'+(g.phase==='over'?'🏆 '+esc(logText({k:'win',r:g.winner})):t('dayTv',g.round))+'</h1><div class="card tvp">'+ids.map(i=>'<span class="'+(g.alive[i]?'':'dead')+'">'+nm(i)+(g.phase==='over'?' '+rn(g.roles[i]):'')+'</span>').join('')+'</div><div class="card" style="font-size:28px;text-align:start"><ul class="log">'+g.log.slice(-5).reverse().map(e=>'<li>'+esc(logText(e))+'</li>').join('')+'</ul></div></div>';
+  if(reveal)h+='<div class="rev"><div class="rc"><div>'+esc(reveal.n)+'</div><div class="role" style="font-size:64px">'+rn(reveal.r)+'</div></div></div>';
+  h+='<button id="ex" style="position:fixed;bottom:8px;inset-inline-end:8px;opacity:.4;z-index:20">'+t('tvExit')+'</button>';
+  el.innerHTML=h;
+  el.querySelector('#ex').onclick=exitTV;
+  const q=el.querySelector('#qr');if(q&&window.QRCode)new QRCode(q,{text:location.origin+location.pathname+'?code='+code,width:220,height:220});
 }
 init();
 </script></body></html>
