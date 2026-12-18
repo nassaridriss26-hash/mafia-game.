@@ -2,16 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><title>Mafia</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Cairo:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f3ee;--card:#fff;--tx:#1d1b1a;--mut:#6d6862;--ac:#b3261e;--bd:#ddd6cc;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15131a;--card:#201d29;--tx:#f0ecf5;--mut:#a39cb3;--ac:#e8564c;--bd:#38334a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#15131a;--card:#201d29;--tx:#f0ecf5;--mut:#a39cb3;--ac:#e8564c;--bd:#38334a;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f5f7;--card:#fff;--tx:#1d1d1f;--mut:#6e6e73;--ac:#c1272d;--bd:#e3e3e8;--fh:"Oswald","Arial Narrow","Impact",sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15131a;--card:#201d29;--tx:#f0ecf5;--mut:#a39cb3;--ac:#e5484d;--bd:#38334a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15131a;--card:#201d29;--tx:#f0ecf5;--mut:#a39cb3;--ac:#e5484d;--bd:#38334a;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*:before,*:after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:520px;margin:0 auto;padding:16px}
 h1{font-size:28px;margin:8px 0}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.05),0 10px 28px rgba(0,0,0,.07)}
 .mut{color:var(--mut);font-size:14px}
 button,input{font:inherit;border-radius:10px;border:1px solid var(--bd);padding:10px 14px;background:var(--card);color:var(--tx)}
 input{width:100%;margin:6px 0}
@@ -33,7 +35,41 @@ button:disabled{opacity:.5}
 .rev{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;color:var(--tx)}
 .rc{background:var(--card);border:4px solid var(--ac);border-radius:24px;padding:48px 80px;font-size:48px;text-align:center;animation:pop .6s}
 @keyframes pop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
-</style></head><body><main id="app"><p class="mut">Loading…</p></main><div id="modal"></div>
+[dir=rtl]{--fh:"Cairo","Segoe UI",sans-serif}
+h1,.code,.role,.rname{font-family:var(--fh)}
+h1{font-size:34px;letter-spacing:1px;text-transform:uppercase;margin:8px 0}
+.code{letter-spacing:8px}
+.c{text-align:center}
+button{border-radius:12px;transition:transform .15s,box-shadow .2s,background .2s}
+button:active{transform:scale(.96)}
+button.p{box-shadow:0 6px 16px rgba(193,39,45,.35);font-weight:600;letter-spacing:.3px}
+input:focus{outline:2px solid var(--ac);outline-offset:1px}
+.logo{display:block;width:min(70vw,240px);margin:14px auto;animation:logoIn 1.2s ease both}
+@keyframes logoIn{from{opacity:0;transform:scale(.8) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.anim .card,.anim .table,.anim .flip{animation:up .4s ease both}
+.anim .card:nth-child(3){animation-delay:.06s}.anim .card:nth-child(4){animation-delay:.12s}.anim .card:nth-child(5){animation-delay:.18s}
+#flash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;pointer-events:none;opacity:0;z-index:30;background:var(--bg)}
+#flash.go{animation:fl2 1.4s ease}
+@keyframes fl2{0%{opacity:0}25%{opacity:.96}70%{opacity:.96}100%{opacity:0}}
+.table{position:relative;width:min(88vw,360px);aspect-ratio:1;margin:8px auto}
+.table:before{content:"";position:absolute;inset:20%;border-radius:50%;background:var(--bg);box-shadow:inset 0 4px 16px rgba(0,0,0,.15),0 0 0 6px var(--bd)}
+.tcenter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px}
+.seat{position:absolute;transform:translate(-50%,-50%);width:66px;padding:4px 2px;border-radius:14px;background:var(--card);box-shadow:0 3px 10px rgba(0,0,0,.15);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1.2;color:var(--tx)}
+.seat .em{font-size:26px}.seat .nmx{max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat.pick{border-color:var(--bd)}.seat.pick:hover,.seat.sel{border-color:var(--ac);box-shadow:0 0 0 3px rgba(193,39,45,.3)}
+.seat:disabled{opacity:.6}.seat.dead{filter:grayscale(1);opacity:.4;text-decoration:none}
+.tv .table{width:min(62vh,520px)}.tv .seat{width:120px;font-size:17px}.tv .seat .em{font-size:46px}.tv .seat .nmx{max-width:112px}
+.flip{perspective:900px;height:220px;margin:12px 0;cursor:pointer}
+.fi{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.ff{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;box-shadow:0 10px 28px rgba(0,0,0,.22);color:#fff}
+.front{background:linear-gradient(135deg,#34303f,#15131a);font-size:20px}
+.back{transform:rotateY(180deg);background:var(--rc)}
+.back .big{font-size:60px;line-height:1.1}.back .rname{font-size:34px;letter-spacing:2px;text-transform:uppercase}.back .hl{font-size:14px;opacity:.92}
+.r-mafia{--rc:#b3261e}.r-doctor{--rc:#12805c}.r-detective{--rc:#1f5fbf}.r-villager{--rc:#8a6d1f}.r-jester{--rc:#7b3fb8}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"><p class="mut">Loading…</p></main><div id="modal"></div><div id="flash"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -183,6 +219,8 @@ async function exitTV(){
 function onG(){
   if(!g)return;
   if(g.phase==='over'&&g.gid&&g.roles&&g.roles[uid]&&!tvMode)record();
+  if(spoken<0)prevPhase=g.phase;
+  else if(g.phase!==prevPhase){if(!tvMode&&(g.phase==='night'||g.phase==='day'))flash(g.phase==='night'?'🌙':'☀️');prevPhase=g.phase}
   if(spoken<0)spoken=g.log.length;
   if(g.log.length<spoken)spoken=0;
   if(g.log.length>spoken){narrate(g.log.slice(spoken));spoken=g.log.length}
@@ -303,16 +341,25 @@ async function step(force){
 }
 async function act(x){await aref().update({key:(g.phase==='night'?'n':'d')+g.round,target:x})}
 /* screens */
-function render(){
+let lastKey='',prevPhase=null;
+function render(){const k=(g?g.phase+g.round:'h')+view+tvMode+(authReady?1:0)+(uid?1:0),el=R();el.className=k!==lastKey?'anim':'';lastKey=k;render0()}
+function flash(e){const f=document.getElementById('flash');f.textContent=e;f.className='';void f.offsetWidth;f.className='go'}
+const ICON={mafia:'🔪',doctor:'🩺',detective:'🕵️',villager:'🏘️',jester:'🃏'};
+function table(ids,opts,mine){
+  const n=ids.length;
+  return '<div class="table"><div class="tcenter">'+(g.phase==='night'?'🌙':'☀️')+'</div>'+ids.map((i,k)=>{const a=-Math.PI/2+2*Math.PI*k/n,x=50+40*Math.cos(a),y=50+40*Math.sin(a),ok=opts&&opts.includes(i),p=acts[i]||{};
+    return '<button class="seat'+(mine===i?' sel':'')+(g.alive[i]?'':' dead')+(ok?' pick':'')+'" style="left:'+x+'%;top:'+y+'%" '+(ok?'data-t="'+esc(i)+'"':'disabled')+'><span class="em">'+esc(p.emoji||'🙂')+'</span><span class="nmx">'+esc(p.name||'?')+'</span></button>'}).join('')+'</div>';
+}
+function render0(){
   const el=R();if(!ready)return;
   if(!db){el.innerHTML='<h1>🎭 '+t('title')+'</h1><div class="card">'+t('setup')+'</div>';return}
   if(!authReady){el.innerHTML='<p class="mut">'+t('loading')+'</p>';return}
   if(tvMode&&!uid){el.innerHTML='<p class="mut">'+t('loading')+'</p>'+(err?'<p style="color:var(--ac)">'+esc(err)+'</p>':'');return}
-  if(!tvMode&&(!uid||!profile)){el.innerHTML='<h1>🎭 '+t('title')+'</h1><p class="mut">'+t('signinHelp')+'</p><div class="card"><button class="p" id="gl">'+t('signin')+'</button> <button id="tvb">'+t('tvBtn')+'</button><p class="mut">'+t('tvNoAcc')+'</p>'+(err?'<p style="color:var(--ac)">'+esc(err)+'</p>':'')+'</div>';el.querySelector('#gl').onclick=signIn;el.querySelector('#tvb').onclick=startTV;return}
+  if(!tvMode&&(!uid||!profile)){el.innerHTML='<img class="logo" src="assets/logo.svg" alt="Mafia" onerror="this.style.display=\'none\'"><p class="mut c">'+t('signinHelp')+'</p><div class="card"><button class="p" id="gl">'+t('signin')+'</button> <button id="tvb">'+t('tvBtn')+'</button><p class="mut">'+t('tvNoAcc')+'</p>'+(err?'<p style="color:var(--ac)">'+esc(err)+'</p>':'')+'</div>';el.querySelector('#gl').onclick=signIn;el.querySelector('#tvb').onclick=startTV;return}
   if(tvMode)return renderTV();
   if(!g&&view!=='home')return renderView();
   if(!g){
-    el.innerHTML='<h1>🎭 '+t('title')+'</h1><p class="mut">'+t('tag')+'</p><div class="card"><b>'+esc(profile.emoji+' '+profile.name)+'</b><div class="grid"><button id="pf">'+t('profile')+'</button><button id="lb">'+t('board')+'</button><button id="so">'+t('signout')+'</button></div></div><div class="card"><input id="c" placeholder="'+t('ph_code')+'" maxlength="8" value="'+esc(new URLSearchParams(location.search).get('code')||'')+'"><div class="grid"><button class="p" id="cr">'+t('create')+'</button><button id="jn">'+t('join')+'</button></div><p><button id="tv">'+t('tvBtn')+'</button></p>'+(err?'<p style="color:var(--ac)">'+esc(err)+'</p>':'')+'</div>';
+    el.innerHTML='<img class="logo" src="assets/logo.svg" alt="Mafia" onerror="this.style.display=\'none\'"><p class="mut c">'+t('tag')+'</p><div class="card"><b>'+esc(profile.emoji+' '+profile.name)+'</b><div class="grid"><button id="pf">'+t('profile')+'</button><button id="lb">'+t('board')+'</button><button id="so">'+t('signout')+'</button></div></div><div class="card"><input id="c" placeholder="'+t('ph_code')+'" maxlength="8" value="'+esc(new URLSearchParams(location.search).get('code')||'')+'"><div class="grid"><button class="p" id="cr">'+t('create')+'</button><button id="jn">'+t('join')+'</button></div><p><button id="tv">'+t('tvBtn')+'</button></p>'+(err?'<p style="color:var(--ac)">'+esc(err)+'</p>':'')+'</div>';
     el.querySelector('#cr').onclick=()=>enter(el.querySelector('#c').value,profile.name,true);
     el.querySelector('#jn').onclick=()=>enter(el.querySelector('#c').value,profile.name,false);
     el.querySelector('#pf').onclick=()=>{view='profile';msg='';err='';render()};el.querySelector('#lb').onclick=openBoard;el.querySelector('#so').onclick=signOutNow;
@@ -327,7 +374,7 @@ function render(){
     h+=host?'<button class="p" id="st" '+(names.length<4?'disabled':'')+'>'+t('start')+'</button><p class="mut">'+t('need4')+'</p>':'<p class="mut">'+t('waitHost')+'</p>';
   }else{
     const my=g.roles[uid],alive=g.alive[uid],ids=Object.keys(g.roles),al=ids.filter(i=>g.alive[i]);
-    if(my)h+=(g.tv&&!showRole)?'<div class="card"><button id="rv">'+t('rvl')+'</button></div>':'<div class="card"><div class="mut">'+t('yourRole')+'</div><div class="role">'+rn(my)+'</div><div class="mut">'+t('h_'+my)+'</div>'+(my==='mafia'?'<div class="mut">'+t('team')+ids.filter(i=>g.roles[i]==='mafia').map(nm).join(', ')+'</div>':'')+'</div>'+(g.tv?'<button id="rh">'+t('hid')+'</button>':'');
+    if(my)h+='<div class="flip'+(!g.tv||showRole?' on':'')+'" id="fc"><div class="fi"><div class="ff front">'+t('rvl')+'</div><div class="ff back r-'+my+'"><div class="big">'+ICON[my]+'</div><div class="rname">'+rn(my).replace(/^\S+\s+/,'')+'</div><div class="hl">'+t('h_'+my)+'</div>'+(my==='mafia'?'<div class="hl">'+t('team')+ids.filter(i=>g.roles[i]==='mafia').map(nm).join(', ')+'</div>':'')+'</div></div></div>';
     if(g.phase==='over')h+='<div class="card"><div class="role">🏆 '+esc(logText({k:'win',r:g.winner}))+'</div><div class="mut">'+ids.map(i=>nm(i)+': '+rn(g.roles[i])).join('<br>')+'</div></div>';
     else if(!alive)h+='<div class="card">'+t('out')+'</div>';
     else{
@@ -340,12 +387,12 @@ function render(){
         else title=t('sleep');
       }else{opts=al.filter(i=>i!==uid);title=t('discuss')}
       h+='<div class="card"><b>'+title+'</b>';
-      if(opts)h+='<div class="grid">'+opts.map(i=>'<button data-t="'+esc(i)+'" class="'+(mine===i?'sel':'')+'">'+nm(i)+'</button>').join('')+(g.phase==='day'?'<button data-t="none" class="'+(mine==='none'?'sel':'')+'">'+t('skip')+'</button>':'')+'</div>'+(mine?'<p class="mut">'+t('locked')+'</p>':'');
+      h+=table(ids,opts,mine)+(opts&&g.phase==='day'?'<div class="grid" style="justify-content:center"><button data-t="none" class="'+(mine==='none'?'sel':'')+'">'+t('skip')+'</button></div>':'')+(opts&&mine?'<p class="mut">'+t('locked')+'</p>':'');
       const inv=g.invest&&g.invest[uid];
       if(inv)h+='<p>'+esc(t('invres',inv.round,(acts[inv.target]||{}).name||'?',t(inv.mafia?'ismafia':'notmafia')))+'</p>';
       h+='</div>';
     }
-    h+='<div class="card"><b>'+t('players')+'</b><div class="grid">'+ids.map(i=>'<span class="'+(g.alive[i]?'':'dead')+'">'+nm(i)+'</span>').join('')+'</div></div>'+vc;
+    h+=(alive&&g.phase!=='over'?'':'<div class="card"><b>'+t('players')+'</b><div class="grid">'+ids.map(i=>'<span class="'+(g.alive[i]?'':'dead')+'">'+nm(i)+'</span>').join('')+'</div></div>')+vc;
     h+='<div class="card"><b>'+t('story')+'</b><ul class="log">'+g.log.slice().reverse().map(e=>'<li>'+esc(logText(e))+'</li>').join('')+'</ul></div>';
     if(host&&g.phase!=='over')h+='<button id="sk">'+t('hostskip')+'</button> ';
     if(host&&g.phase==='over')h+='<button class="p" id="st">'+t('again')+'</button> ';
@@ -355,7 +402,7 @@ function render(){
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>act(b.dataset.t));
   el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>showUser(b.dataset.u));
   const on=(s,f)=>{const x=el.querySelector(s);if(x)x.onclick=f};
-  on('#rv',()=>{showRole=true;render()});on('#rh',()=>{showRole=false;render()});on('#st',start);on('#sk',()=>step(true));on('#lv',leave);on('#vj',joinVoice);on('#pb',async()=>{const m=el.querySelector('#pm'),v=el.querySelector('#pc').value.trim().toUpperCase();try{const r=db.doc('pair/'+v),sn=await r.get();if(!sn.exists){m.textContent=t('errPair');return}await r.update({game:code});m.textContent=t('paired')}catch(e){m.textContent=e.message}});
+  {const fc=el.querySelector('#fc');if(fc)fc.onclick=()=>{fc.classList.toggle('on');showRole=fc.classList.contains('on')}}on('#st',start);on('#sk',()=>step(true));on('#lv',leave);on('#vj',joinVoice);on('#pb',async()=>{const m=el.querySelector('#pm'),v=el.querySelector('#pc').value.trim().toUpperCase();try{const r=db.doc('pair/'+v),sn=await r.get();if(!sn.exists){m.textContent=t('errPair');return}await r.update({game:code});m.textContent=t('paired')}catch(e){m.textContent=e.message}});
   on('#mt',()=>{micOff=!micOff;setMute();render()});
 }
 function boom(){
@@ -382,7 +429,7 @@ function renderTV(){
   let h='';
   if(g.phase==='lobby')h='<div class="tv"><h1>🎭 '+t('title')+'</h1><div class="mut">'+t('scan')+'</div><div class="code">'+esc(code)+'</div><div id="qr" style="display:inline-block;background:#fff;padding:12px;border-radius:12px"></div><div class="card tvp">'+names.map(i=>'<span>'+nm(i)+'</span>').join('')+'</div><p class="mut">'+t('waitHost')+'</p></div>';
   else if(g.phase==='night')h='<div class="night">'+STARS+'<div class="moon">🌙</div><div>'+t('nightTv',g.round)+'</div></div>';
-  else h='<div class="tv"><h1>'+(g.phase==='over'?'🏆 '+esc(logText({k:'win',r:g.winner})):t('dayTv',g.round))+'</h1><div class="card tvp">'+ids.map(i=>'<span class="'+(g.alive[i]?'':'dead')+'">'+nm(i)+(g.phase==='over'?' '+rn(g.roles[i]):'')+'</span>').join('')+'</div><div class="card" style="font-size:28px;text-align:start"><ul class="log">'+g.log.slice(-5).reverse().map(e=>'<li>'+esc(logText(e))+'</li>').join('')+'</ul></div></div>';
+  else h='<div class="tv"><h1>'+(g.phase==='over'?'🏆 '+esc(logText({k:'win',r:g.winner})):t('dayTv',g.round))+'</h1>'+(g.phase==='over'?'<div class="card tvp">'+ids.map(i=>'<span class="'+(g.alive[i]?'':'dead')+'">'+nm(i)+' '+rn(g.roles[i])+'</span>').join('')+'</div>':table(ids,null,''))+'<div class="card" style="font-size:28px;text-align:start"><ul class="log">'+g.log.slice(-5).reverse().map(e=>'<li>'+esc(logText(e))+'</li>').join('')+'</ul></div></div>';
   if(reveal)h+='<div class="rev"><div class="rc"><div>'+esc(reveal.n)+'</div><div class="role" style="font-size:64px">'+rn(reveal.r)+'</div></div></div>';
   h+='<button id="ex" style="position:fixed;bottom:8px;inset-inline-end:8px;opacity:.4;z-index:20">'+t('tvExit')+'</button>';
   el.innerHTML=h;
